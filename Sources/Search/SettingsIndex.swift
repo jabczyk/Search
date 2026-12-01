@@ -327,12 +327,12 @@ enum SettingsIndex {
         .init(id: "glyph", group: "tablook", icon: "app",
               title: "Tabs show", detail: "A letter or the site's icon",
               more: "Beside the title, and on a pinned square.",
-              keys: ["glyph"], words: ["favicon", "icons", "letters"], advanced: true),
+              keys: ["glyph"], words: ["favicon", "icons", "letters"], kind: .wide, advanced: true),
         .init(id: "tabs.letter", group: "tablook", icon: "textformat.abc",
               title: "Tab letters", detail: "Use the subdomain, main domain or title first character",
               more: "For mail.google.com titled Inbox: M, G or I. A title can start with an emoji. Saved pin letters stay as chosen.",
               keys: ["tabs.letter"], words: ["monogram", "subdomain", "master domain", "main domain", "title", "emoji"],
-              parent: "glyph", advanced: true),
+              parent: "glyph", advanced: true, within: "glyph"),
         .init(id: "tabs.highContrast", group: "tablook", icon: "bold",
               title: "High contrast text", detail: "Tab titles in black or white, instead of soft grey",
               keys: ["tabs.highContrast"], words: ["contrast", "accessibility", "bold", "readable", "black", "white"]),
@@ -959,6 +959,7 @@ enum SettingsIndex {
     /// Whether a dependent row means anything as things are set now. Its
     /// section hides it otherwise; the find field shows it dimmed.
     @MainActor static func applies(_ item: SettingsItem, _ prefs: Preferences) -> Bool {
+        if item.id == "glyph" { return true }
         // A row of several lines counts while one of them does.
         if item.within == nil, case let lines = lines(of: item.id), !lines.isEmpty {
             return lines.contains { applies($0, prefs) }

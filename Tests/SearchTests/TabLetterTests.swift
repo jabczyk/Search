@@ -1,5 +1,4 @@
 import XCTest
-import SwiftUI
 @testable import Search
 
 @MainActor
@@ -72,23 +71,22 @@ final class TabLetterTests: XCTestCase {
         XCTAssertEqual(Preferences().tabLetter, .subdomain)
     }
 
-    func testSettingAndUpdateCardOnlyOfferLetters() throws {
+    func testSettingIsALineInsideTabsShowAndOnlyOffersLetters() throws {
         let prefs = Preferences()
         let saved = Store.settings.object(forKey: "glyph")
         defer { Store.settings.set(saved, forKey: "glyph") }
         let item = try XCTUnwrap(SettingsIndex.item("tabs.letter"))
-        let release = try XCTUnwrap(WhatsNew.releases.first)
-        XCTAssertTrue(release.settings.contains(item.id))
+        let row = try XCTUnwrap(SettingsIndex.item("glyph"))
         XCTAssertEqual(item.parent, "glyph")
-        var heights: [Glyph: CGFloat] = [:]
+        XCTAssertEqual(item.within, "glyph")
+        XCTAssertEqual(row.kind, .wide)
+        XCTAssertTrue(SettingsIndex.lines(of: "glyph").contains { $0.id == item.id })
+        XCTAssertFalse(SettingsIndex.drawn.contains { $0.id == item.id })
+        XCTAssertTrue(SettingsIndex.find("tab letters").contains { $0.id == item.id })
         for glyph in Glyph.allCases {
             prefs.glyph = glyph
+            XCTAssertTrue(SettingsIndex.applies(row, prefs))
             XCTAssertEqual(SettingsIndex.applies(item, prefs), glyph == .letters)
-            let host = NSHostingView(rootView: WhatsNewCard(release: release, close: {}, settings: {}, optInForced: false, prefs: prefs))
-            host.frame = NSRect(origin: .zero, size: host.fittingSize)
-            host.layoutSubtreeIfNeeded()
-            heights[glyph] = host.fittingSize.height
         }
-        XCTAssertGreaterThan(try XCTUnwrap(heights[.letters]), try XCTUnwrap(heights[.icons]) + 30)
     }
 }
